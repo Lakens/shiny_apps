@@ -46,6 +46,7 @@ server <- function(input, output) {
     }
   }
    output$plot1 <- renderPlot({
+     validate(need(is.numeric(input$N) && is.finite(input$N) && input$N >= 2 && input$N <= 100000, "Enter a number of participants per group between 2 and 100000."))
      step = 0.01
      
      p_tost_list <- numeric(length(seq(140, 150, step)))
@@ -105,6 +106,7 @@ server <- function(input, output) {
    })
 
    output$plot2 <- renderPlot({
+     validate(need(is.numeric(input$N) && is.finite(input$N) && input$N >= 2 && input$N <= 100000, "Enter a number of participants per group between 2 and 100000."))
      step = 0.01
      
      p_tost_list <- numeric(length(seq(140, 150, step)))

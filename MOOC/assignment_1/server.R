@@ -9,9 +9,15 @@ shinyServer(function(input, output) {
     M    <- input$M
     SD   <- input$s
     a    <- input$alpha
-    p    <- numeric(sims) #set up empty variable to store all simulated p-values
     bars <- input$bars
     n    <- input$n
+    # a very large number of simulations made the app run out of memory
+    validate(
+      need(is.numeric(sims) && is.finite(sims) && sims >= 1 && sims <= 1e5, "Enter a number of simulations between 1 and 100000."),
+      need(is.numeric(n) && is.finite(n) && n >= 2 && n <= 1e5, "Enter a sample size between 2 and 100000."),
+      need(sims * n <= 1e8, "This combination of simulations and sample size takes too long. Lower one of the two.")
+    )
+    p    <- numeric(sims) #set up empty variable to store all simulated p-values
     #Run simulation
     for(i in 1:sims){ #for each simulated experiment
       x<-rnorm(n = n, mean = M, sd = SD) #Simulate data with specified mean, standard deviation, and sample size

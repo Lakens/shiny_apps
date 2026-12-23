@@ -1,59 +1,73 @@
 server <- function(input, output) {
+  # Stops a plot or text while an input is empty or out of range, and says what is wrong
+  check_inputs <- function() {
+    is_number <- function(x) is.numeric(x) && length(x) == 1 && is.finite(x)
+    validate(
+      need(is_number(input$N) && input$N >= 2 && input$N <= 100000, "Enter a number of participants per group between 2 and 100000."),
+      need(is_number(input$d), "Choose an effect size."),
+      need(is_number(input$p_upper) && input$p_upper > 0, "Choose an alpha level larger than 0.")
+    )
+  }
   #surpress warnings
   options(warn = -1)
-  
+
   output$pdf <- renderPlot({
+    check_inputs()
     N<-input$N
     d<-input$d
     p<-0.05
     p_upper<-input$p_upper+0.00000000000001
-    p_lower<-input$p_lower+0.00000000000001
+    req(!is.null(input$p_lower)) # this slider is created after the page has loaded
+    p_lower<-min(input$p_lower, input$p_upper)+0.00000000000001
     #    if(p_lower==0){p_lower<-0.0000000000001}
     ymax<-25 #Maximum value y-scale (only for p-curve)
-    
+
     #Calculations
     se<-sqrt(2/N) #standard error
     ncp<-(d*sqrt(N/2)) #Calculate non-centrality parameter d
-    
+
     #p-value function
-    pdf2_t <- function(p) 0.5 * dt(qt(p/2,2*N-2,0),2*N-2,ncp)/dt(qt(p/2,2*N-2,0),2*N-2,0) + dt(qt(1-p/2,2*N-2,0),2*N-2,ncp)/dt(qt(1-p/2,2*N-2,0),2*N-2,0)
+    pdf2_t <- function(p) 0.5 * (dt(qt(p/2,2*N-2,0),2*N-2,ncp)/dt(qt(p/2,2*N-2,0),2*N-2,0) + dt(qt(1-p/2,2*N-2,0),2*N-2,ncp)/dt(qt(1-p/2,2*N-2,0),2*N-2,0))
     par(bg = "aliceblue")
     plot(-10,xlab="P-value", ylab="Density", axes=FALSE,
          main=substitute(paste("P-value distribution for ", delta == d," and N =",N)), xlim=c(0,1),  ylim=c(0, ymax))
     abline(v = seq(0,1,0.1), h = seq(0,ymax,5), col = "lightgray", lty = 1)
     axis(side=1, at=seq(0,1, 0.1), labels=seq(0,1,0.1))
     axis(side=2)
-    cord.x <- c(p_lower,seq(p_lower,p_upper,0.001),p_upper) 
+    cord.x <- c(p_lower,seq(p_lower,p_upper,0.001),p_upper)
     cord.y <- c(0,pdf2_t(seq(p_lower, p_upper, 0.001)),0)
     polygon(cord.x,cord.y,col=rgb(1, 0, 0,0.5))
     curve(pdf2_t, 0, 1, n=1000, col="black", lwd=2, add=TRUE)
   })
   output$cdf <- renderPlot({
+    check_inputs()
     N<-input$N
     d<-input$d
     p_upper<-input$p_upper
-    p_lower<-input$p_lower
+    req(!is.null(input$p_lower))
+    p_lower<-min(input$p_lower, input$p_upper)
     ymax<-25 #Maximum value y-scale (only for p-curve)
-    
+
     #Calculations
     se<-sqrt(2/N) #standard error
     ncp<-(input$d*sqrt(N/2)) #Calculate non-centrality parameter d
-    
+
     cdf2_t<-function(p) 1 + pt(qt(p/2,2*N-2,0),2*N-2,ncp) - pt(qt(1-p/2,2*N-2,0),2*N-2,ncp)
-    
+
     par(bg = "aliceblue")
     plot(-10,xlab="Alpha", ylab="Power", axes=FALSE,
          main=substitute(paste("Power for independent t-test with ", delta == d," and N =",N)), xlim=c(0,1),  ylim=c(0, 1))
     abline(v = seq(0,1,0.1), h = seq(0,1,0.1), col = "lightgray", lty = 1)
     axis(side=1, at=seq(0,1, 0.1), labels=seq(0,1,0.1))
     axis(side=2)
-    #    cord.x <- c(p_lower,seq(p_lower,p_upper,0.001),p_upper) 
+    #    cord.x <- c(p_lower,seq(p_lower,p_upper,0.001),p_upper)
     #    cord.y <- c(0,cdf2_t(seq(p_lower, p_upper, 0.001)),0)
     #    polygon(cord.x,cord.y,col=rgb(1, 0, 0,0.5))
     curve(cdf2_t, 0, 1, n=1000, col="black", lwd=2, add=TRUE)
     points(x=p_upper, y=(1 + pt(qt(input$p_upper/2,2*N-2,0),2*N-2,ncp) - pt(qt(1-input$p_upper/2,2*N-2,0),2*N-2,ncp)), cex=2, pch=19, col=rgb(1, 0, 0,0.5))
   })
   output$power_plot <- renderPlot({
+    check_inputs()
     N<-input$N
     d<-input$d
     p_upper<-input$p_upper
@@ -72,8 +86,9 @@ server <- function(input, output) {
     axis(side=2, at=seq(0,1, 0.2), labels=seq(0,1,0.2))
     curve(plot_power(d=d, N=x, p_upper=p_upper), 3, 2*N, type="l", lty=1, lwd=2, ylim=c(0,1), xlim=c(0,N), add=TRUE)
     points(x=N, y=(1 + pt(qt(input$p_upper/2,2*N-2,0),2*N-2,ncp) - pt(qt(1-input$p_upper/2,2*N-2,0),2*N-2,ncp)), cex=2, pch=19, col=rgb(1, 0, 0,0.5))
-  })  
+  })
   output$power_plot_d <- renderPlot({
+    check_inputs()
     N<-input$N
     d<-input$d
     p_upper<-input$p_upper
@@ -93,12 +108,14 @@ server <- function(input, output) {
     axis(side=2, at=seq(0,1, 0.2), labels=seq(0,1,0.2))
     curve(plot_power_d(d=x, N=N, p_upper=p_upper), 0, 2, type="l", lty=1, lwd=2, ylim=c(0,1), xlim=c(0,2), add=TRUE)
     points(x=d, y=(1 + pt(qt(input$p_upper/2,2*N-2,0),2*N-2,ncp) - pt(qt(1-input$p_upper/2,2*N-2,0),2*N-2,ncp)), cex=2, pch=19, col=rgb(1, 0, 0,0.5))
-  }) 
-  # make dynamic slider 
+  })
+  # make dynamic slider
   output$p_low <- renderUI({
+    req(input$p_upper > 0)
     sliderInput("p_lower", "p-value (lower limit):", min = 0, max = input$p_upper, value = 0, step= 0.005)
   })
   output$pow0 <- renderText({
+    check_inputs()
     p_upper<-input$p_upper
     N<-input$N
     d<-input$d
@@ -108,21 +125,25 @@ server <- function(input, output) {
     paste("On the top, you can see the distribution of Cohen's d assuming a true effect size of d =",d,"illustrated by the black line. Only observed effect sizes larger than d =",round(crit_d,2),"will be statisically significant with",N,"observations per group. The distribution assuming a Cohen's d of 0 is illustrated by the grey curve. Red areas illustrates Type 1 errors, the blue area illustrates the Type 2 error rate. The distribution has a standard error of",round(SEd,3),".")
   })
   output$pow1 <- renderText({
+    check_inputs()
     N<-input$N
     d<-input$d
     paste("On the right, you can see the p-value distribution for a two-sided independent t-test with",N,"participants in each group, and a true effect size of ", d)
   })
   output$pow2 <- renderText({
+    check_inputs()
     N<-input$N
     d<-input$d
     p_upper<-input$p_upper
-    p_lower<-input$p_lower
+    req(!is.null(input$p_lower))
+    p_lower<-min(input$p_lower, input$p_upper)
     ncp<-(input$d*sqrt(N/2)) #Calculate non-centrality parameter d
     p_u<-1 + pt(qt(p_upper/2,2*N-2,0),2*N-2,ncp) - pt(qt(1-p_upper/2,2*N-2,0),2*N-2,ncp) #two-tailed
     p_l<-1 + pt(qt(p_lower/2,2*N-2,0),2*N-2,ncp) - pt(qt(1-p_lower/2,2*N-2,0),2*N-2,ncp) #two-tailed
     paste("The statistical power based on an alpha of",p_upper,"and assuming the true effect size is d =",d,"is",100*round((1 + pt(qt(input$p_upper/2,2*N-2,0),2*N-2,ncp) - pt(qt(1-input$p_upper/2,2*N-2,0),2*N-2,ncp)),digits=4),"%. In the long run, you can expect ",100*round(p_u-p_l, 4),"% of p-values to fall in the selected area between p = ",p_lower,"and p = ",p_upper,".")
   })
   output$plot_d <- renderPlot({
+    check_inputs()
     N<-input$N
     d<-input$d
     p_upper<-input$p_upper
@@ -162,6 +183,7 @@ server <- function(input, output) {
     polygon(c(y,crit_d,crit_d),c(0,z,0),col=rgb(0, 0, 1,0.5))
     segments(crit_d, 0, crit_d, y_max-0.8, col= 'black', lwd=2)
     text(crit_d, y_max-0.5, paste("Effects larger than d = ",round(crit_d,2),"will be statistically significant"), cex = 1)
-  }) 
-  
+  })
+
 }
+

@@ -1,5 +1,18 @@
 server <- function(input, output) {
+  # Stops a plot or text while an input is empty or out of range, and says what is wrong
+  check_inputs <- function() {
+    is_number <- function(x) is.numeric(x) && length(x) == 1 && is.finite(x)
+    validate(
+      need(is_number(input$N) && input$N >= 2 && input$N <= 100000, "Enter a number of participants per group between 2 and 100000."),
+      need(is_number(input$group) && input$group >= 2 && input$group <= 1000, "Enter a number of groups between 2 and 1000."),
+      need(is_number(input$eta_pop) && input$eta_pop < 1, "Choose an effect size smaller than 1."),
+      need(is_number(input$alpha) && input$alpha > 0 && input$alpha < 1, "Enter an alpha level between 0 and 1."),
+      need(is_number(input$xmax) && input$xmax > 0 && input$xmax <= 1, "Enter a maximum for the X-axis larger than 0 and at most 1."),
+      need(is_number(input$ymax) && input$ymax > 0, "Enter a maximum for the Y-axis larger than 0.")
+    )
+  }
   output$plot_f <- renderPlot({
+    check_inputs()
     N<-input$N
     J<-input$group
     eta_pop<-input$eta_pop
@@ -40,6 +53,7 @@ server <- function(input, output) {
     text(eta_pop_crit, pos=4, ymax-0.02, paste("Effects observed in the sample that are > ",round(eta_pop_crit,2),"will be statistically significant"), cex = 1)
   })
   output$plot_pdf <- renderPlot({
+    check_inputs()
     N<-input$N
     J<-input$group
     eta_pop<-input$eta_pop
@@ -68,6 +82,7 @@ server <- function(input, output) {
     curve(pdf2_F, 0, 1, n=1000, col="black", lwd=2, add=TRUE)
   })
   output$plot_cdf <- renderPlot({
+    check_inputs()
     N<-input$N
     J<-input$group
     eta_pop<-input$eta_pop
@@ -93,6 +108,7 @@ server <- function(input, output) {
     
   })
   output$text1 <- renderText({
+    check_inputs()
     N<-input$N
     J<-input$group
     eta_pop<-input$eta_pop
