@@ -4,6 +4,11 @@ server <- function(input, output) {
     x<-input$x
     H0<-input$H0
     H1<-input$H1
+    validate(
+      need(is.numeric(n) && is.finite(n) && n >= 1 && n <= 1000 && n == round(n), "Enter a whole number of studies between 1 and 1000."),
+      need(is.numeric(x) && is.finite(x) && x >= 0 && x == round(x), "Enter a whole number of successes, 0 or larger.")
+    )
+    validate(need(x <= n, "The number of successes can't be larger than the number of studies."))
     LR<-round(max(dbinom(x,n,H0)/dbinom(x,n,H1),dbinom(x,n,H1)/dbinom(x,n,H0)),digits=2) #Calculate LR (H1 over H0 and H0 over H1, pick max)
     H0H1<-ifelse(dbinom(x,n,H0)>dbinom(x,n,H1),"The data are more likely under the null hypothesis than the alternative hypothesis","The data are more likely under the alternative hypothesis than the null hypothesis") 
     theta<- seq(0,1,len=1000)

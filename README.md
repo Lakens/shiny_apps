@@ -50,3 +50,10 @@ For a short introduction in why to lower your alpha level as a function of the s
 
 ![](screenshots/jya.png)
 
+### Guess the correlation
+
+[Get the files](https://github.com/Lakens/shiny_apps/tree/master/guesscorrelation)
+
+### P-value distributions for one-sample t-tests
+
+[Get the files](https://github.com/Lakens/shiny_apps/tree/master/pvalues)

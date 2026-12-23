@@ -185,6 +185,17 @@ server <-  function(input, output,session){
     #    
     mymu1=0
     mymu2=input$effsize
+    # Stop with a message while an input is empty or out of range
+    is_number <- function(x) is.numeric(x) && length(x) == 1 && is.finite(x)
+    in_range <- function(x) is_number(x) && x > 0 && x < 1
+    validate(
+      need(input$calctype == "calcpval" || in_range(pval), "Enter a P value larger than 0 and smaller than 1."),
+      need(input$calctype == "calcFPR" || in_range(FPR), "Enter a false positive risk larger than 0 and smaller than 1."),
+      need(input$calctype == "calcprior" || in_range(prior), "Enter a prior probability larger than 0 and smaller than 1."),
+      need(is_number(nsamp1) && nsamp1 >= 2, "Enter at least 2 observations in sample 1."),
+      need(is_number(nsamp2) && nsamp2 >= 2, "Enter at least 2 observations in sample 2."),
+      need(is_number(mymu2) && mymu2 > 0, "Enter an effect size larger than 0.")
+    )
     mysd1=1
     mysd2=1
     sigma=1
