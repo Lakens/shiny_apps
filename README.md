@@ -4,7 +4,7 @@ This is a collection of Shiny Apps that accompany papers or that are used for ed
 
 ### ANOVA_power: Software to simulate power for factorial ANOVA designs
 
-[Get the files](https://github.com/Lakens/shiny_apps/tree/master/anova_power)
+[Get the files](https://github.com/arcaldwell49/Superpower/tree/master/Shiny/anova-power)
 
 [Read the paper](https://psyarxiv.com/baxsf)
 
@@ -46,7 +46,7 @@ Lakens, D., Adolfi, F. G., Albers, C. J., Anvari, F., Apps, M. A. J., Argamon, S
 
 For a short introduction in why to lower your alpha level as a function of the sample size, see my [blog post](http://daniellakens.blogspot.com/2018/12/testing-whether-observed-data-should.html). For a short introduction on why and how to balance or minimize error rates, see my [other blog post](http://daniellakens.blogspot.com/2019/05/justifying-your-alpha-by-minimizing-or.html)
 
-[Get the files](https://github.com/Lakens/shiny_apps/tree/master/jya)
+[Get the files](https://github.com/Lakens/JustifyAlpha)
 
 ![](screenshots/jya.png)
 
